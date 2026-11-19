@@ -3174,8 +3174,9 @@ function appliquerConstructions(){
   }
   if(scene && MODE==="planque"){
     const n=(save.construit||[]).length;
-    scene.background=new THREE.Color(estConstruit("electricite")?0x3A3F45:0x1A1D21);
-    if(lumiereAmbiante) lumiereAmbiante.intensity = estConstruit("electricite") ? .85 : .38+n*.02;
+    scene.background=new THREE.Color(estConstruit("electricite")?0x434950:0x30353B);
+    if(lumiereAmbiante) lumiereAmbiante.intensity = estConstruit("electricite") ? .8 : .6+n*.02;
+    if(dlPrincipale) dlPrincipale.intensity = .42;
   }
 }
 
@@ -3189,8 +3190,9 @@ function appliquerReno(){
   set("confort",n>=2);
   set("luxe",   n>=3);
   if(scene && MODE==="planque"){
-    scene.background=new THREE.Color(n>=1?0x3A3F45:0x23262A);
-    if(lumiereAmbiante) lumiereAmbiante.intensity = .45+n*.18;
+    scene.background=new THREE.Color(n>=1?0x434950:0x30353B);
+    if(lumiereAmbiante) lumiereAmbiante.intensity = .6+n*.1;
+    if(dlPrincipale) dlPrincipale.intensity = .42;
   }
 }
 
@@ -6720,7 +6722,7 @@ function setupControles(){
 }
 
 /* ---------- BOUCLE ---------- */
-let lumiereAmbiante=null;
+let lumiereAmbiante=null, dlPrincipale=null;
 /* Le joueur ne traverse plus le décor : on glisse le long des obstacles */
 function obstacleIci(x,z,r){
   for(const o of OBSTACLES)
@@ -6993,7 +6995,7 @@ function initScene(){
   $("jeu").appendChild(renderer.domElement);
   addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
   lumiereAmbiante=new THREE.AmbientLight(0xffffff,.62); scene.add(lumiereAmbiante);
-  const dl=new THREE.DirectionalLight(0xfff4dd,.75);   // vue de haut : le sol reçoit tout, on modère dl.position.set(4,9,5); scene.add(dl);
+  const dl=new THREE.DirectionalLight(0xfff4dd,.75); dl.position.set(4,9,5); scene.add(dl); dlPrincipale=dl;   // vue de haut : le sol reçoit tout, on modère
   const dl2=new THREE.DirectionalLight(0xbcd0ff,.25); dl2.position.set(-4,3,-4); scene.add(dl2);  // lumière d'appoint froide
   construireGarage();
   setTimeout(majTuto, 600);
@@ -7154,6 +7156,7 @@ function lancerCasse(id){
   lieuxCache[id].group.visible=true;
   // vue de haut : on voit surtout le sol, trop de lumière le brûle en blanc
   if(lumiereAmbiante) lumiereAmbiante.intensity=.62;
+  if(dlPrincipale) dlPrincipale.intensity=0;
   butin=0; ramasses=0; alerte=0; dejaRepere=false; cible=null; pretASortir=false; annulerFouille();
   poursuite=false; poursuiteHorsVue=0; graceVue=0; ducUtilise=false; prochainGag=12+Math.random()*10;
   sac={}; chaussonsActifs=false;
